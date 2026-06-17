@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LinkVault Pro — Preview & Shorten Any Link</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080c14;--surface:#0e1420;--surface2:#141c2e;
+  --border:#1e2a40;--border2:#253048;
+  --text:#e8eef8;--muted:#4a5878;--muted2:#8896b0;
+  --accent:#f0c040;--accent2:#e8b020;
+  --green:#22d078;--green2:#0f9950;
+  --blue:#4090f0;--blue2:#2060c0;
+  --red:#f05050;--purple:#9060f0;
+  --radius:12px;--radius-lg:18px;
+  --font:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 80% 50% at 20% -10%,rgba(64,144,240,0.07),transparent),
+             radial-gradient(ellipse 60% 60% at 80% 110%,rgba(144,96,240,0.07),transparent)}
+.container{max-width:1100px;margin:0 auto;padding:0 1.25rem;position:relative;z-index:1}
+nav{border-bottom:1px solid var(--border);backdrop-filter:blur(20px);background:rgba(8,12,20,0.85);position:sticky;top:0;z-index:100}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.25rem;max-width:1100px;margin:0 auto}
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.nav-logo-icon{width:36px;height:36px;background:var(--accent);border-radius:9px;display:flex;align-items:center;justify-content:center;color:#000;font-size:18px}
+.nav-logo-text{font-size:1.05rem;font-weight:700;color:var(--text)}
+.nav-logo-text span{color:var(--accent)}
+.nav-pill{background:rgba(34,208,120,0.1);border:1px solid rgba(34,208,120,0.2);border-radius:999px;padding:4px 12px;font-size:11px;font-weight:600;color:var(--green);display:flex;align-items:center;gap:5px;font-family:var(--mono)}
+.nav-dot{width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
+.hero{text-align:center;padding:3.5rem 1.25rem 2.5rem}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:7px;background:rgba(240,192,64,0.08);border:1px solid rgba(240,192,64,0.2);border-radius:999px;padding:5px 14px;font-size:11px;font-weight:600;color:var(--accent);font-family:var(--mono);margin-bottom:1.5rem;letter-spacing:0.06em}
+.hero h1{font-size:clamp(2.2rem,5.5vw,3.5rem);font-weight:800;line-height:1.1;margin-bottom:1rem;letter-spacing:-0.02em}
+.hero h1 .green{color:var(--green)}
+.hero h1 .accent{color:var(--accent)}
+.hero-sub{font-size:.95rem;color:var(--muted2);max-width:560px;margin:0 auto;line-height:1.7;font-family:var(--mono)}
+.tabs{display:flex;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:5px;gap:4px;margin-bottom:2rem}
+.tab{flex:1;padding:12px 10px;border:none;background:transparent;color:var(--muted2);font-size:14px;font-weight:600;cursor:pointer;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;gap:8px;transition:all 0.2s;font-family:var(--font)}
+.tab.ap{background:var(--accent);color:#000}
+.tab.as{background:var(--green);color:#000}
+.tab.ab{background:var(--blue);color:#fff}
+.tab:not(.ap):not(.as):not(.ab):hover{background:var(--surface2);color:var(--text)}
+.panel{display:none}.panel.active{display:block}
+.input-group{display:flex;gap:10px;margin-bottom:1.25rem}
+.input-wrap{flex:1;position:relative}
+.input-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:18px;pointer-events:none}
+.url-input{width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);padding:14px 16px 14px 44px;font-size:14px;color:var(--text);font-family:var(--mono);outline:none;transition:border 0.2s}
+.url-input:focus{border-color:var(--accent)}
+.url-input::placeholder{color:var(--muted)}
+.btn{border:none;border-radius:var(--radius);padding:14px 22px;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:all 0.18s;font-family:var(--font);white-space:nowrap}
+.btn-accent{background:var(--accent);color:#000}.btn-accent:hover{background:var(--accent2);transform:translateY(-1px)}
+.btn-green{background:var(--green);color:#000}.btn-green:hover{background:var(--green2);transform:translateY(-1px)}
+.btn-blue{background:var(--blue);color:#fff}.btn-blue:hover{background:var(--blue2);transform:translateY(-1px)}
+.btn:disabled{opacity:0.45;cursor:not-allowed;transform:none!important}
+.spin{animation:spinr 0.7s linear infinite}
+@keyframes spinr{to{transform:rotate(360deg)}}
+.size-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:1.5rem}
+.size-label{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0.1em;font-family:var(--mono)}
+.size-btn{background:transparent;border:1px solid var(--border2);border-radius:9px;color:var(--muted2);padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px;transition:all 0.18s;font-family:var(--font)}
+.size-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(240,192,64,0.07)}
+.size-btn:not(.active):hover{border-color:var(--border);color:var(--text)}
+.custom-size{display:flex;align-items:center;gap:6px;margin-left:auto}
+.size-num-input{width:68px;background:var(--surface);border:1px solid var(--border2);border-radius:7px;padding:6px 8px;font-size:12px;font-family:var(--mono);color:var(--text);outline:none;text-align:center}
+.size-num-input:focus{border-color:var(--accent)}
+.size-x{font-size:12px;color:var(--muted);font-family:var(--mono)}
+.browser-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:1.5rem}
+.browser-chrome{background:var(--surface2);border-bottom:1px solid var(--border);padding:11px 16px;display:flex;align-items:center;gap:10px}
+.chrome-dots{display:flex;gap:5px}
+.chrome-dot{width:11px;height:11px;border-radius:50%}
+.chrome-dot.r{background:#ff5f57}.chrome-dot.y{background:#febc2e}.chrome-dot.g{background:#28c840}
+.chrome-bar{flex:1;background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:6px 12px;font-size:12px;font-family:var(--mono);color:var(--muted2);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:flex;align-items:center;gap:7px}
+.chrome-secure{color:var(--green);font-size:14px}
+.chrome-actions{display:flex;gap:6px}
+.chrome-action-btn{background:transparent;border:1px solid var(--border);border-radius:7px;color:var(--muted2);width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;transition:all 0.15s}
+.chrome-action-btn:hover{background:var(--surface);color:var(--text);border-color:var(--border2)}
+.preview-body{min-height:340px;background:#0a0e18;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:24px}
+.preview-frame{position:relative;background:#fff;overflow:hidden;border-radius:8px;box-shadow:0 0 0 1px rgba(255,255,255,0.08),0 20px 50px rgba(0,0,0,0.55);transition:width 0.3s,height 0.3s}
+.preview-frame img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.preview-frame.shape-mobile{border-radius:30px;box-shadow:0 0 0 8px #1a1a2e,0 0 0 10px #2a2a3e,0 20px 50px rgba(0,0,0,0.6)}
+.preview-frame.shape-tablet{border-radius:16px;box-shadow:0 0 0 7px #1a1a2e,0 0 0 9px #2a2a3e,0 20px 50px rgba(0,0,0,0.6)}
+.preview-frame.shape-laptop{border-radius:9px;box-shadow:0 0 0 1px rgba(255,255,255,0.08),0 0 0 14px #1c1c1c,0 0 0 15px #333,0 20px 50px rgba(0,0,0,0.6)}
+.preview-frame.shape-desktop{border-radius:8px}
+.preview-frame.shape-custom{border-radius:8px}
+.preview-placeholder{text-align:center;padding:3rem;color:var(--muted)}
+.preview-placeholder i{font-size:52px;display:block;margin-bottom:14px;color:var(--border2)}
+.preview-placeholder p{font-size:14px;line-height:1.7}
+.preview-loading{display:flex;flex-direction:column;align-items:center;gap:14px;color:var(--muted2);font-size:14px}
+.loader-ring{width:40px;height:40px;border:2px solid var(--border2);border-top-color:var(--green);border-radius:50%;animation:spinr 0.8s linear infinite}
+.preview-overlay-bar{background:var(--surface2);border-top:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.preview-meta{font-size:11px;font-family:var(--mono);color:var(--muted);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.meta-chip{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:3px 9px;color:var(--muted2)}
+.preview-actions{display:flex;gap:7px;flex-wrap:wrap}
+.mini-btn{background:var(--surface);border:1px solid var(--border2);border-radius:8px;color:var(--muted2);padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px;transition:all 0.15s;font-family:var(--font)}
+.mini-btn:hover{color:var(--text);border-color:var(--border);background:var(--surface2)}
+.mini-btn.copied{color:var(--green);border-color:rgba(34,208,120,0.3)}
+
+/* SHORT RESULT */
+.short-result{background:rgba(34,208,120,0.05);border:1px solid rgba(34,208,120,0.2);border-radius:var(--radius-lg);padding:1.25rem 1.5rem;margin-bottom:1.5rem;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.short-url{font-size:1.1rem;font-weight:700;color:var(--green);font-family:var(--mono)}
+.short-url a{color:var(--green);text-decoration:none}
+.short-url a:hover{text-decoration:underline}
+.short-orig{font-size:11px;color:var(--muted2);font-family:var(--mono);margin-top:4px;max-width:480px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.copy-btn-big{background:rgba(34,208,120,0.12);border:1px solid rgba(34,208,120,0.3);color:var(--green);border-radius:10px;padding:10px 18px;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:7px;transition:all 0.15s;font-family:var(--font);white-space:nowrap}
+.copy-btn-big:hover{background:rgba(34,208,120,0.2)}
+.alias-row{display:flex;align-items:center;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);overflow:hidden;margin-bottom:1rem}
+.alias-prefix{background:var(--surface2);border-right:1px solid var(--border2);padding:14px 12px;font-size:13px;font-family:var(--mono);color:var(--muted2);white-space:nowrap;flex-shrink:0}
+.alias-input{flex:1;background:transparent;border:none;padding:14px;font-size:14px;color:var(--text);font-family:var(--mono);outline:none}
+.alias-input::placeholder{color:var(--muted)}
+
+/* BROWSER */
+.browser-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:1.5rem}
+.browser-toolbar{background:var(--surface2);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.browser-nav-btns{display:flex;gap:4px}
+.nav-btn{background:transparent;border:1px solid var(--border);border-radius:7px;color:var(--muted2);width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;transition:all 0.15s}
+.nav-btn:hover{background:var(--bg);color:var(--text)}
+.browser-addr-bar{flex:1;display:flex;align-items:center;gap:7px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:6px 12px;min-width:0}
+.addr-secure{color:var(--green);font-size:14px;flex-shrink:0}
+.addr-input{flex:1;background:transparent;border:none;font-size:12px;font-family:var(--mono);color:var(--text);outline:none;min-width:0}
+.addr-go{background:transparent;border:none;color:var(--muted2);cursor:pointer;padding:2px;font-size:14px;transition:color 0.15s;flex-shrink:0}
+.addr-go:hover{color:var(--accent)}
+.browser-viewport-select{background:var(--bg);border:1px solid var(--border2);border-radius:7px;padding:5px 10px;font-size:11px;font-family:var(--mono);color:var(--muted2);outline:none;cursor:pointer}
+.browser-frame-wrap{background:#1a1a2e;display:flex;justify-content:center;align-items:flex-start;padding:16px;min-height:480px;overflow:auto;position:relative}
+.device-frame{background:#fff;border-radius:8px;overflow:hidden;transition:all 0.35s;box-shadow:0 0 0 1px rgba(255,255,255,0.1),0 20px 60px rgba(0,0,0,0.6)}
+.device-frame iframe{width:100%;height:100%;border:none;display:block}
+.device-frame.mobile{border-radius:28px;box-shadow:0 0 0 8px #1a1a2e,0 0 0 10px #2a2a3e,0 20px 60px rgba(0,0,0,0.7)}
+.browser-status{background:var(--surface2);border-top:1px solid var(--border);padding:8px 16px;display:flex;align-items:center;justify-content:space-between;font-size:11px;font-family:var(--mono);color:var(--muted)}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block;margin-right:5px;animation:pulse 2s ease-in-out infinite}
+
+/* HISTORY */
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+.section-title{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:0.1em;font-family:var(--mono);display:flex;align-items:center;gap:7px}
+.filter-tabs{display:flex;gap:5px}
+.filter-tab{background:transparent;border:none;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;padding:4px 10px;border-radius:6px;transition:all 0.15s;font-family:var(--font)}
+.filter-tab.active{background:var(--accent);color:#000}
+.filter-tab:not(.active):hover{background:var(--surface2);color:var(--muted2)}
+.history-list{display:flex;flex-direction:column;gap:7px}
+.history-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:11px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all 0.15s}
+.history-item:hover{border-color:var(--border2);background:var(--surface2)}
+.h-favicon{width:22px;height:22px;border-radius:5px;flex-shrink:0;object-fit:contain;background:var(--surface2)}
+.h-url{flex:1;font-size:12px;font-family:var(--mono);color:var(--muted2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h-short{font-size:11px;font-family:var(--mono);color:var(--green);flex-shrink:0}
+.h-badge{font-size:10px;padding:3px 9px;border-radius:999px;font-weight:600;flex-shrink:0}
+.badge-p{background:rgba(240,192,64,0.1);color:var(--accent);border:1px solid rgba(240,192,64,0.2)}
+.badge-s{background:rgba(34,208,120,0.1);color:var(--green);border:1px solid rgba(34,208,120,0.2)}
+.badge-b{background:rgba(64,144,240,0.1);color:var(--blue);border:1px solid rgba(64,144,240,0.2)}
+.h-copy{background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:14px;padding:3px 5px;border-radius:5px;transition:color 0.15s;flex-shrink:0}
+.h-copy:hover{color:var(--green)}
+.empty-state{text-align:center;padding:2.5rem;color:var(--muted);border:1px dashed var(--border);border-radius:var(--radius)}
+.empty-state i{font-size:40px;display:block;margin-bottom:12px;color:var(--border2)}
+.empty-state p{font-size:13px;line-height:1.7}
+.alert{border-radius:var(--radius);padding:12px 16px;font-size:13px;margin-bottom:1rem;display:flex;align-items:flex-start;gap:9px;line-height:1.5}
+.alert-error{background:rgba(240,80,80,0.08);border:1px solid rgba(240,80,80,0.25);color:#f08080}
+.alert-success{background:rgba(34,208,120,0.08);border:1px solid rgba(34,208,120,0.25);color:#22d078}
+.alert-info{background:rgba(64,144,240,0.08);border:1px solid rgba(64,144,240,0.25);color:#88bbff}
+.stats-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:1.5rem}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center}
+.stat-num{font-size:1.6rem;font-weight:800;font-family:var(--mono);margin-bottom:3px}
+.stat-label{font-size:11px;color:var(--muted2);font-weight:500;letter-spacing:0.06em}
+.stat-card.green .stat-num{color:var(--green)}
+.stat-card.accent .stat-num{color:var(--accent)}
+.stat-card.blue .stat-num{color:var(--blue)}
+.info-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;font-size:12px;color:var(--muted2);font-family:var(--mono);line-height:1.8;margin-top:1rem}
+footer{border-top:1px solid var(--border);margin-top:4rem;padding:2rem 1.25rem;text-align:center;font-size:12px;color:var(--muted);font-family:var(--mono)}
+@media(max-width:640px){
+  .hero{padding:2.5rem 1rem 2rem}
+  .input-group{flex-direction:column}
+  .tabs{gap:2px}
+  .tab{font-size:11px;padding:10px 4px;gap:4px}
+  .short-result{flex-direction:column;align-items:flex-start}
+  .size-bar{flex-wrap:wrap}
+  .custom-size{margin-left:0;width:100%}
+  .preview-overlay-bar{flex-direction:column;align-items:flex-start}
+  .browser-toolbar{gap:6px}
+}
+
+/* PROGRESS BAR */
+.progress-bar-wrap{width:100%;height:3px;background:var(--border);border-radius:2px;overflow:hidden;margin-top:10px}
+.progress-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--green),var(--blue));border-radius:2px;transition:width 0.3s}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">
+      <div class="nav-logo-icon"><i class="ti ti-link"></i></div>
+      <span class="nav-logo-text">Link<span>Vault</span> Pro</span>
+    </a>
+    <div class="nav-pill"><span class="nav-dot"></span> LIVE</div>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-eyebrow"><i class="ti ti-bolt"></i> ALL-IN-ONE LINK TOOL</div>
+  <h1>Preview &amp; Shorten<br><span class="green">Any</span> <span class="accent">Link</span></h1>
+  <p class="hero-sub">// real screenshots &nbsp;·&nbsp; working short urls &nbsp;·&nbsp; live browser &nbsp;·&nbsp; any device</p>
+</div>
+
+<div class="container">
+
+  <div class="stats-bar">
+    <div class="stat-card green"><div class="stat-num" id="stat-shortened">0</div><div class="stat-label">Links Shortened</div></div>
+    <div class="stat-card accent"><div class="stat-num" id="stat-previewed">0</div><div class="stat-label">Links Previewed</div></div>
+    <div class="stat-card blue"><div class="stat-num" id="stat-total">0</div><div class="stat-label">Total Actions</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab ap" id="tab-preview" onclick="switchTab('preview')"><i class="ti ti-device-desktop"></i> Preview Link</button>
+    <button class="tab" id="tab-shorten" onclick="switchTab('shorten')"><i class="ti ti-scissors"></i> Shorten Link</button>
+    <button class="tab" id="tab-browser" onclick="switchTab('browser')"><i class="ti ti-world"></i> Live Browser</button>
+  </div>
+
+  <!-- ===== PREVIEW ===== -->
+  <div class="panel active" id="panel-preview">
+    <div class="input-group">
+      <div class="input-wrap">
+        <i class="ti ti-search input-icon"></i>
+        <input class="url-input" id="preview-url" type="text" placeholder="https://www.instagram.com/..." value=""/>
+      </div>
+      <button class="btn btn-accent" id="preview-btn" onclick="doPreview()">
+        <i class="ti ti-eye"></i> Preview
+      </button>
+    </div>
+
+    <div class="size-bar">
+      <span class="size-label">SCREENSHOT SIZE</span>
+      <button class="size-btn active" onclick="setSize(this,1280,800,'Desktop')"><i class="ti ti-device-desktop"></i> Desktop</button>
+      <button class="size-btn" onclick="setSize(this,1024,768,'Laptop')"><i class="ti ti-device-laptop"></i> Laptop</button>
+      <button class="size-btn" onclick="setSize(this,768,1024,'Tablet')"><i class="ti ti-device-tablet"></i> Tablet</button>
+      <button class="size-btn" onclick="setSize(this,390,844,'Mobile')"><i class="ti ti-device-mobile"></i> Mobile</button>
+      <div class="custom-size">
+        <input class="size-num-input" type="number" id="cw" value="1280" min="320" max="2560"/>
+        <span class="size-x">×</span>
+        <input class="size-num-input" type="number" id="ch" value="800" min="240" max="2560"/>
+        <button class="size-btn" onclick="setCustomSize()"><i class="ti ti-adjustments"></i> Custom</button>
+      </div>
+    </div>
+
+    <div id="preview-alert" style="display:none"></div>
+
+    <div class="browser-card" id="preview-card">
+      <div class="browser-chrome">
+        <div class="chrome-dots">
+          <div class="chrome-dot r"></div><div class="chrome-dot y"></div><div class="chrome-dot g"></div>
+        </div>
+        <div class="chrome-bar">
+          <i class="ti ti-lock chrome-secure"></i>
+          <span id="preview-bar-url">Enter a URL above and click Preview</span>
+        </div>
+        <div class="chrome-actions">
+          <button class="chrome-action-btn" onclick="doPreview()" title="Refresh"><i class="ti ti-refresh"></i></button>
+          <button class="chrome-action-btn" onclick="openOrig()" title="Open original"><i class="ti ti-external-link"></i></button>
+        </div>
+      </div>
+      <div class="preview-body" id="preview-body">
+        <div class="preview-placeholder">
+          <i class="ti ti-photo-search"></i>
+          <p>Enter any URL above and click <strong>Preview</strong><br>to capture a real screenshot of that website.</p>
+        </div>
+      </div>
+      <div class="preview-overlay-bar" id="preview-meta-bar" style="display:none">
+        <div class="preview-meta">
+          <span id="meta-size-label" class="meta-chip">1280×800</span>
+          <span id="meta-type-label" class="meta-chip">Desktop</span>
+          <span id="meta-ts-label" class="meta-chip">Just now</span>
+        </div>
+        <div class="preview-actions">
+          <button class="mini-btn" id="copy-img-btn" onclick="copyImgUrl()"><i class="ti ti-copy"></i> Copy Image URL</button>
+          <button class="mini-btn" onclick="openFullImg()"><i class="ti ti-maximize"></i> Full Size</button>
+          <button class="mini-btn" onclick="loadInBrowser()"><i class="ti ti-world"></i> Open in Browser</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SHORTENER ===== -->
+  <div class="panel" id="panel-shorten">
+    <div class="input-group">
+      <div class="input-wrap">
+        <i class="ti ti-link input-icon"></i>
+        <input class="url-input" id="shorten-url" type="text" placeholder="https://your-very-long-url.com/with/path?utm_source=..."/>
+      </div>
+      <button class="btn btn-green" id="shorten-btn" onclick="doShorten()">
+        <i class="ti ti-scissors"></i> Shorten
+      </button>
+    </div>
+
+    <div class="alias-row">
+      <span class="alias-prefix">Alias (optional):</span>
+      <input class="alias-input" id="alias-input" type="text" placeholder="my-custom-alias" maxlength="30"/>
+    </div>
+    <p style="font-size:11px;color:var(--muted);font-family:var(--mono);margin-bottom:1.25rem;margin-top:-0.75rem">
+      TinyURL will create a real working short link. Custom alias is applied if TinyURL supports it.
+    </p>
+
+    <div id="shorten-alert" style="display:none"></div>
+    <div id="short-result" style="display:none"></div>
+  </div>
+
+  <!-- ===== LIVE BROWSER ===== -->
+  <div class="panel" id="panel-browser">
+    <div class="browser-panel">
+      <div class="browser-toolbar">
+        <div class="browser-nav-btns">
+          <button class="nav-btn" onclick="browserReload()" title="Reload"><i class="ti ti-refresh"></i></button>
+          <button class="nav-btn" onclick="browserHome()" title="Home"><i class="ti ti-home"></i></button>
+        </div>
+        <div class="browser-addr-bar">
+          <i class="ti ti-lock addr-secure"></i>
+          <input class="addr-input" id="browser-addr" type="text" value="https://en.wikipedia.org" placeholder="Enter URL..."/>
+          <button class="addr-go" onclick="browserGo()"><i class="ti ti-arrow-right"></i></button>
+        </div>
+        <select class="browser-viewport-select" id="vp-select" onchange="changeViewport()">
+          <option value="1280,700,Desktop">🖥 Desktop (1280×700)</option>
+          <option value="1024,700,Laptop">💻 Laptop (1024×700)</option>
+          <option value="768,900,Tablet">📱 Tablet (768×900)</option>
+          <option value="390,700,Mobile">📱 Mobile (390×700)</option>
+        </select>
+      </div>
+      <div class="browser-frame-wrap" id="browser-frame-wrap">
+        <div class="device-frame" id="device-frame" style="width:1280px;height:700px">
+          <iframe id="browser-iframe" src="https://en.wikipedia.org" allowfullscreen sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-presentation"></iframe>
+        </div>
+      </div>
+      <div class="browser-status">
+        <div><span class="status-dot"></span><span id="browser-status-text">Ready — en.wikipedia.org</span></div>
+        <div id="browser-size-info" style="color:var(--muted2)">1280 × 700 — Desktop</div>
+      </div>
+    </div>
+    <div class="info-box">
+      <strong style="color:var(--muted)">ℹ️ NOTE:</strong> Some sites (Instagram, YouTube, Facebook, Google) block embedding due to security headers. For those, use <strong style="color:var(--accent)">Preview tab</strong> to get a real screenshot. Sites that allow embedding (Wikipedia, GitHub, news sites, etc.) work fully here.
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div style="margin-top:2rem">
+    <div class="section-head">
+      <div class="section-title"><i class="ti ti-history" style="font-size:14px"></i> HISTORY</div>
+      <div class="filter-tabs">
+        <button class="filter-tab active" onclick="filterHistory('all',this)">All</button>
+        <button class="filter-tab" onclick="filterHistory('preview',this)">Previewed</button>
+        <button class="filter-tab" onclick="filterHistory('shorten',this)">Shortened</button>
+        <button class="filter-tab" onclick="filterHistory('browser',this)">Browsed</button>
+      </div>
+    </div>
+    <div class="history-list" id="history-list">
+      <div class="empty-state"><i class="ti ti-clock"></i><p>No history yet. Preview, shorten, or browse a link.</p></div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <div style="max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+    <span>© 2026 LinkVault Pro — All features run in your browser.</span>
+    <span style="color:var(--border2)">Screenshots: Microlink API &nbsp;·&nbsp; Short URLs: is.gd / v.gd (direct redirect)</span>
+  </div>
+</footer>
+
+<script>
+// ─── STATE ────────────────────────────────────────────────────────
+let currentTab = 'preview';
+let previewW = 1280, previewH = 800, previewTypeName = 'Desktop';
+let currentPreviewUrl = '';
+let currentScreenshotUrl = '';
+let historyItems = [];
+let historyFilter = 'all';
+let stats = { shortened: 0, previewed: 0 };
+
+try {
+  const saved = sessionStorage.getItem('lv_data2');
+  if (saved) { const d = JSON.parse(saved); historyItems = d.history||[]; stats = d.stats||{shortened:0,previewed:0}; }
+} catch(e) {}
+
+function saveState() {
+  try { sessionStorage.setItem('lv_data2', JSON.stringify({ history: historyItems, stats })); } catch(e) {}
+}
+
+// ─── TABS ─────────────────────────────────────────────────────────
+function switchTab(tab) {
+  currentTab = tab;
+  ['preview','shorten','browser'].forEach(t => {
+    document.getElementById('panel-'+t).classList.toggle('active', t===tab);
+    const btn = document.getElementById('tab-'+t);
+    btn.className = 'tab';
+    if (t===tab) btn.classList.add(t==='preview'?'ap':t==='shorten'?'as':'ab');
+  });
+}
+
+// ─── SIZE ─────────────────────────────────────────────────────────
+function setSize(el, w, h, name) {
+  document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  previewW = w; previewH = h; previewTypeName = name;
+  document.getElementById('cw').value = w;
+  document.getElementById('ch').value = h;
+}
+function setCustomSize() {
+  const w = parseInt(document.getElementById('cw').value)||1280;
+  const h = parseInt(document.getElementById('ch').value)||800;
+  previewW = w; previewH = h;
+  document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+  previewTypeName = 'Custom '+w+'×'+h;
+}
+
+// ─── PREVIEW ──────────────────────────────────────────────────────
+// Uses multiple screenshot APIs as fallbacks
+function buildScreenshotUrls(url, w, h) {
+  const enc = encodeURIComponent(url);
+  return [
+    // Microlink - best quality
+    `https://api.microlink.io?url=${enc}&screenshot=true&embed=screenshot.url&viewport.width=${w}&viewport.height=${h}&viewport.deviceScaleFactor=1.5`,
+    // Screenshotone (no key needed for basic)
+    `https://shot.screenshotapi.net/screenshot?url=${enc}&width=${w}&height=${h}&output=image&file_type=jpg&wait_for_event=load`,
+    // Thum.io
+    `https://image.thum.io/get/width/${w}/crop/${h}/noanimate/${enc}`,
+  ];
+}
+
+function tryLoadImage(urls, idx, onSuccess, onFail) {
+  if (idx >= urls.length) { onFail(); return; }
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  const timer = setTimeout(() => { img.src = ''; tryLoadImage(urls, idx+1, onSuccess, onFail); }, 12000);
+  img.onload = () => { clearTimeout(timer); onSuccess(img, urls[idx]); };
+  img.onerror = () => { clearTimeout(timer); tryLoadImage(urls, idx+1, onSuccess, onFail); };
+  img.src = urls[idx];
+}
+
+function frameShapeFor(name) {
+  if (/Mobile/i.test(name)) return 'shape-mobile';
+  if (/Tablet/i.test(name)) return 'shape-tablet';
+  if (/Laptop/i.test(name)) return 'shape-laptop';
+  if (/Desktop/i.test(name)) return 'shape-desktop';
+  return 'shape-custom';
+}
+let activePreviewFrame = null;
+// Scales the device frame to fit inside the preview area while keeping
+// the exact aspect ratio of the selected screenshot size (w×h), so a
+// Mobile screenshot actually looks phone-shaped, Tablet looks tablet-shaped, etc.
+function sizeFrameToFit(frame, w, h) {
+  const body = document.getElementById('preview-body');
+  const maxW = Math.max(body.clientWidth - 48, 200);
+  const maxH = 620;
+  const scale = Math.min(maxW / w, maxH / h, 1);
+  frame.style.width = Math.round(w * scale) + 'px';
+  frame.style.height = Math.round(h * scale) + 'px';
+}
+window.addEventListener('resize', () => {
+  if (activePreviewFrame && document.body.contains(activePreviewFrame)) {
+    sizeFrameToFit(activePreviewFrame, previewW, previewH);
+  }
+});
+
+function doPreview() {
+  let url = document.getElementById('preview-url').value.trim();
+  document.getElementById('preview-alert').style.display = 'none';
+  if (!url) { showAlert('preview-alert','error','Please enter a URL to preview.'); return; }
+  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  document.getElementById('preview-url').value = url;
+  currentPreviewUrl = url;
+
+  document.getElementById('preview-bar-url').textContent = url;
+  const body = document.getElementById('preview-body');
+  body.innerHTML = `
+    <div class="preview-loading">
+      <div class="loader-ring"></div>
+      <span>Capturing screenshot…</span>
+      <div class="progress-bar-wrap" style="width:200px"><div class="progress-bar" id="pbar"></div></div>
+    </div>`;
+  document.getElementById('preview-meta-bar').style.display = 'none';
+
+  const btn = document.getElementById('preview-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="ti ti-loader spin"></i> Capturing…';
+
+  // Animate progress bar
+  let prog = 0;
+  const progInt = setInterval(() => {
+    prog = Math.min(prog + Math.random()*8, 85);
+    const pb = document.getElementById('pbar');
+    if (pb) pb.style.width = prog + '%';
+  }, 400);
+
+  const urls = buildScreenshotUrls(url, previewW, previewH);
+  currentScreenshotUrl = urls[0];
+
+  tryLoadImage(urls, 0,
+    (img, usedUrl) => {
+      clearInterval(progInt);
+      currentScreenshotUrl = usedUrl;
+      img.alt = 'Screenshot of ' + url;
+
+      const frame = document.createElement('div');
+      frame.className = 'preview-frame ' + frameShapeFor(previewTypeName);
+      frame.appendChild(img);
+      body.innerHTML = '';
+      body.appendChild(frame);
+      sizeFrameToFit(frame, previewW, previewH);
+
+      document.getElementById('preview-meta-bar').style.display = '';
+      activePreviewFrame = frame;
+      document.getElementById('meta-size-label').textContent = previewW + ' × ' + previewH;
+      document.getElementById('meta-type-label').textContent = previewTypeName;
+      document.getElementById('meta-ts-label').textContent = new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+
+      btn.disabled = false;
+      btn.innerHTML = '<i class="ti ti-eye"></i> Preview';
+      stats.previewed++;
+      addHistory({ url, type:'preview', label: previewTypeName });
+      updateStats(); saveState();
+    },
+    () => {
+      clearInterval(progInt);
+      body.innerHTML = `
+        <div class="preview-placeholder">
+          <i class="ti ti-photo-off"></i>
+          <p>Could not capture screenshot for this URL.<br>
+          This usually happens because the site blocks external screenshot services.<br><br>
+          <strong>Try:</strong><br>
+          • Use the <strong>Live Browser</strong> tab to view it interactively<br>
+          • Or open it directly: <a href="${url}" target="_blank" style="color:var(--green)">${url}</a></p>
+        </div>`;
+      btn.disabled = false;
+      btn.innerHTML = '<i class="ti ti-eye"></i> Preview';
+    }
+  );
+}
+
+function openOrig() { if (currentPreviewUrl) window.open(currentPreviewUrl,'_blank'); }
+function openFullImg() { if (currentScreenshotUrl) window.open(currentScreenshotUrl,'_blank'); }
+function loadInBrowser() {
+  if (currentPreviewUrl) {
+    document.getElementById('browser-addr').value = currentPreviewUrl;
+    switchTab('browser'); browserGo();
+  }
+}
+function copyImgUrl() {
+  if (!currentScreenshotUrl) return;
+  navigator.clipboard.writeText(currentScreenshotUrl).catch(()=>{});
+  const btn = document.getElementById('copy-img-btn');
+  btn.classList.add('copied');
+  btn.innerHTML = '<i class="ti ti-check"></i> Copied!';
+  setTimeout(()=>{ btn.classList.remove('copied'); btn.innerHTML = '<i class="ti ti-copy"></i> Copy Image URL'; }, 1800);
+}
+
+// ─── SHORTENER (REAL — uses is.gd / v.gd direct-redirect APIs, TinyURL last-resort) ──────────────
+async function doShorten() {
+  let url = document.getElementById('shorten-url').value.trim();
+  const alias = document.getElementById('alias-input').value.trim().replace(/[^a-zA-Z0-9\-_]/g,'');
+  const alertDiv = document.getElementById('shorten-alert');
+  const resultDiv = document.getElementById('short-result');
+  alertDiv.style.display = 'none';
+  resultDiv.style.display = 'none';
+
+  if (!url) { showAlert('shorten-alert','error','Please enter a URL to shorten.'); return; }
+  try {
+    if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+    new URL(url);
+  } catch(e) { showAlert('shorten-alert','error','Please enter a valid URL (e.g. https://example.com).'); return; }
+  document.getElementById('shorten-url').value = url;
+
+  const btn = document.getElementById('shorten-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="ti ti-loader spin"></i> Shortening…';
+
+  showAlert('shorten-alert','info','Creating a real, direct short link…');
+
+  let shortUrl = null;
+  let serviceName = '';
+  let serviceNote = '';
+
+  // METHOD 1: is.gd — sends visitors straight to the destination by
+  // default, no middle page. This is now the primary provider.
+  try {
+    let igReq = `https://is.gd/create.php?format=simple&url=${encodeURIComponent(url)}`;
+    if (alias) igReq += `&shorturl=${encodeURIComponent(alias)}`;
+    const igRes = await fetch(igReq);
+    if (igRes.ok) {
+      const text = await igRes.text();
+      if (text && text.startsWith('http') && !text.toLowerCase().includes('error')) {
+        shortUrl = text.trim();
+        serviceName = 'is.gd';
+      }
+    }
+  } catch(e) {}
+
+  // METHOD 2: v.gd — sister service of is.gd, same direct-redirect style
+  if (!shortUrl) {
+    try {
+      let vgReq = `https://v.gd/create.php?format=simple&url=${encodeURIComponent(url)}`;
+      if (alias) vgReq += `&shorturl=${encodeURIComponent(alias)}`;
+      const vgRes = await fetch(vgReq);
+      if (vgRes.ok) {
+        const text = await vgRes.text();
+        if (text && text.startsWith('http') && !text.toLowerCase().includes('error')) {
+          shortUrl = text.trim();
+          serviceName = 'v.gd';
+        }
+      }
+    } catch(e) {}
+  }
+
+  // METHOD 3: TinyURL — last resort only. TinyURL now shows its own
+  // "redirecting…" interstitial page on every link created through this
+  // API before it forwards to the destination, so it's used only if
+  // is.gd and v.gd are both unreachable.
+  if (!shortUrl) {
+    try {
+      let tinyReq = `https://tinyurl.com/api-create.php?url=${encodeURIComponent(url)}`;
+      if (alias) tinyReq += `&alias=${encodeURIComponent(alias)}`;
+      const tinyRes = await fetch(tinyReq);
+      if (tinyRes.ok) {
+        const text = await tinyRes.text();
+        if (text && text.startsWith('http') && !text.includes('Error')) {
+          shortUrl = text.trim();
+          serviceName = 'TinyURL';
+          serviceNote = 'Heads up: TinyURL briefly shows its own "redirecting…" page before opening the destination.';
+        }
+      }
+    } catch(e) {}
+  }
+
+  alertDiv.style.display = 'none';
+  btn.disabled = false;
+  btn.innerHTML = '<i class="ti ti-scissors"></i> Shorten';
+
+  if (!shortUrl) {
+    showAlert('shorten-alert','error',
+      'Could not create short link. This may be due to browser CORS restrictions when running as a local file. ' +
+      'Upload this HTML to a web server (GitHub Pages, Netlify, etc.) for full functionality.');
+    return;
+  }
+
+  const displayShort = shortUrl.replace('https://','');
+  const noteLine = serviceNote
+    ? `<div style="font-size:10px;color:var(--accent);font-family:var(--mono);margin-top:4px">⚠ ${serviceNote}</div>`
+    : `<div style="font-size:10px;color:var(--muted);font-family:var(--mono);margin-top:4px">via ${serviceName} — redirects straight to the destination, no middle page ✓</div>`;
+  resultDiv.innerHTML = `
+    <div class="short-result">
+      <div style="min-width:0">
+        <div class="short-url">🔗 <a href="${shortUrl}" target="_blank" rel="noopener">${displayShort}</a></div>
+        <div class="short-orig">${url}</div>
+        ${noteLine}
+      </div>
+      <button class="copy-btn-big" id="csbtn" onclick="copyShort('${shortUrl}')">
+        <i class="ti ti-copy"></i> Copy Link
+      </button>
+    </div>`;
+  resultDiv.style.display = '';
+
+  stats.shortened++;
+  addHistory({ url, type:'shorten', short: displayShort, shortFull: shortUrl });
+  updateStats(); saveState();
+}
+
+function copyShort(text) {
+  navigator.clipboard.writeText(text).catch(()=>{});
+  const btn = document.getElementById('csbtn');
+  if (!btn) return;
+  btn.innerHTML = '<i class="ti ti-check"></i> Copied!';
+  setTimeout(()=>{ btn.innerHTML = '<i class="ti ti-copy"></i> Copy Link'; }, 1800);
+}
+
+// ─── LIVE BROWSER ─────────────────────────────────────────────────
+function changeViewport() {
+  const val = document.getElementById('vp-select').value;
+  const parts = val.split(',');
+  const w = parseInt(parts[0]), h = parseInt(parts[1]), label = parts[2]||'';
+  const frame = document.getElementById('device-frame');
+  frame.style.width = w + 'px';
+  frame.style.height = h + 'px';
+  frame.className = 'device-frame' + (label==='Mobile'?' mobile':'');
+  document.getElementById('browser-size-info').textContent = w + ' × ' + h + ' — ' + label;
+}
+
+function browserGo() {
+  let url = document.getElementById('browser-addr').value.trim();
+  if (!url) return;
+  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  document.getElementById('browser-addr').value = url;
+  const iframe = document.getElementById('browser-iframe');
+  iframe.src = url;
+  try {
+    const host = new URL(url).hostname;
+    document.getElementById('browser-status-text').textContent = 'Loading — ' + host;
+    iframe.onload = () => { document.getElementById('browser-status-text').textContent = 'Loaded — ' + host; };
+  } catch(e) {}
+  addHistory({ url, type:'browser' }); saveState();
+}
+function browserReload() {
+  const iframe = document.getElementById('browser-iframe');
+  iframe.src = iframe.src;
+}
+function browserHome() {
+  document.getElementById('browser-addr').value = 'https://en.wikipedia.org';
+  browserGo();
+}
+document.getElementById('browser-addr').addEventListener('keydown', e => { if(e.key==='Enter') browserGo(); });
+
+// ─── HISTORY ──────────────────────────────────────────────────────
+function getFavicon(url) {
+  try { return `https://www.google.com/s2/favicons?domain=${new URL(url).hostname}&sz=32`; } catch(e) { return ''; }
+}
+function addHistory(item) {
+  const idx = historyItems.findIndex(h => h.url===item.url && h.type===item.type);
+  if (idx!==-1) historyItems.splice(idx,1);
+  historyItems.unshift({...item, favicon:getFavicon(item.url), time:Date.now()});
+  if (historyItems.length>50) historyItems.pop();
+  renderHistory();
+}
+function renderHistory() {
+  const list = document.getElementById('history-list');
+  const filtered = historyFilter==='all' ? historyItems : historyItems.filter(h=>h.type===historyFilter);
+  if (!filtered.length) {
+    list.innerHTML = '<div class="empty-state"><i class="ti ti-clock"></i><p>No history yet.</p></div>';
+    return;
+  }
+  list.innerHTML = filtered.map(item => {
+    const ri = historyItems.indexOf(item);
+    const badge = item.type==='preview' ? '<span class="h-badge badge-p">Previewed</span>'
+                : item.type==='shorten' ? '<span class="h-badge badge-s">Shortened</span>'
+                : '<span class="h-badge badge-b">Browsed</span>';
+    const shortTag = item.short ? `<span class="h-short">${item.short}</span>` : '';
+    const copyBtn = item.shortFull ? `<button class="h-copy" onclick="event.stopPropagation();hCopy('${encodeURIComponent(item.shortFull)}',this)" title="Copy"><i class="ti ti-copy"></i></button>` : '';
+    return `<div class="history-item" onclick="hLoad(${ri})">
+      <img class="h-favicon" src="${item.favicon}" alt="" onerror="this.style.visibility='hidden'"/>
+      <span class="h-url">${item.url}</span>
+      ${shortTag}${badge}${copyBtn}
+    </div>`;
+  }).join('');
+}
+function filterHistory(f, el) {
+  historyFilter = f;
+  document.querySelectorAll('.filter-tab').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderHistory();
+}
+function hLoad(i) {
+  const item = historyItems[i]; if (!item) return;
+  if (item.type==='preview') { switchTab('preview'); document.getElementById('preview-url').value=item.url; doPreview(); }
+  else if (item.type==='shorten') { switchTab('shorten'); document.getElementById('shorten-url').value=item.url; }
+  else { switchTab('browser'); document.getElementById('browser-addr').value=item.url; browserGo(); }
+}
+function hCopy(enc, btn) {
+  navigator.clipboard.writeText(decodeURIComponent(enc)).catch(()=>{});
+  const o = btn.innerHTML;
+  btn.innerHTML = '<i class="ti ti-check" style="color:var(--green)"></i>';
+  setTimeout(()=>{ btn.innerHTML = o; }, 1500);
+}
+
+// ─── ALERTS ───────────────────────────────────────────────────────
+function showAlert(id, type, msg) {
+  const div = document.getElementById(id); if (!div) return;
+  const cls = type==='error'?'alert-error':type==='success'?'alert-success':'alert-info';
+  const icon = type==='error'?'alert-triangle':type==='success'?'circle-check':'info-circle';
+  div.innerHTML = `<div class="alert ${cls}"><i class="ti ti-${icon}" style="font-size:16px;flex-shrink:0;margin-top:1px"></i><span>${msg}</span></div>`;
+  div.style.display = '';
+  if (type==='success') setTimeout(()=>{ div.style.display='none'; }, 5000);
+}
+
+// ─── STATS ────────────────────────────────────────────────────────
+function updateStats() {
+  document.getElementById('stat-shortened').textContent = stats.shortened;
+  document.getElementById('stat-previewed').textContent = stats.previewed;
+  document.getElementById('stat-total').textContent = stats.shortened + stats.previewed;
+}
+
+// ─── KEYBOARD ─────────────────────────────────────────────────────
+document.getElementById('preview-url').addEventListener('keydown', e=>{ if(e.key==='Enter') doPreview(); });
+document.getElementById('shorten-url').addEventListener('keydown', e=>{ if(e.key==='Enter') doShorten(); });
+document.getElementById('alias-input').addEventListener('keydown', e=>{ if(e.key==='Enter') doShorten(); });
+
+// ─── INIT ─────────────────────────────────────────────────────────
+updateStats(); renderHistory(); changeViewport();
+</script>
+</body>
+</html>
